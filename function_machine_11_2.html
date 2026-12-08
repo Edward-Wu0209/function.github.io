@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#d9f2ff" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="函數機器" />
+<title>函數機器｜Function Machine — 11.2</title>
+<style>
+* { box-sizing: border-box; }
+body { margin:0; background:#eff5f9; padding:22px; font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; color:#20364e; }
+#function-game { --navy:#20364e; --blue:#277fba; --line:#dbe7f0; --mint:#e4f7ef; --purple:#6762ae; max-width:1060px; margin:0 auto; background:#fff; border-radius:22px; box-shadow:0 12px 48px #244a6920; overflow:hidden; }
+#function-game .head { background:linear-gradient(125deg,#d9f2ff 0%,#f0f7fd 54%,#f1f0ff 100%); padding:27px 35px 22px; display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid #cbdfea; }
+#function-game .eyebrow { color:#3982a4; letter-spacing:2px; font-size:11px; font-weight:800; text-transform:uppercase; }
+#function-game h1 { font-size:29px; margin:6px 0 6px; letter-spacing:.3px; color:#1a4d6a; }
+#function-game h1 span { font-size:15px; font-weight:500; color:#5f7c90; margin-left:10px; }
+#function-game .head p { margin:0; font-size:14px; color:#557187; line-height:1.55; }
+#function-game .chapter { border:1px solid #b5d9eb; border-radius:999px; background:#fff9; padding:9px 15px; color:#3a7897; font-size:12px; font-weight:800; white-space:nowrap; }
+#function-game .content { padding:22px 30px 24px; }
+#function-game .controls { display:grid; grid-template-columns:1.3fr .65fr .75fr; align-items:end; gap:12px; }
+#function-game .field { min-width:0; }
+#function-game label { display:block; font-weight:800; color:#425e72; font-size:13px; margin-bottom:8px; }
+#function-game select,#function-game input { font:inherit; color:#1b445d; width:100%; height:45px; padding:8px 12px; border-radius:11px; border:1.5px solid #cadce8; background:white; outline:none; }
+#function-game select:focus,#function-game input:focus { border-color:#2c9ed1; box-shadow:0 0 0 3px #2c9ed11f; }
+#function-game select { cursor:pointer; }
+#function-game .custom { display:none; grid-column:1 / -1; grid-template-columns:1fr 1fr; gap:12px; padding:11px 15px; border-radius:12px; background:#f5f8ff; border:1px dashed #adbbdd; }
+#function-game .custom.show { display:grid; }
+#function-game .custom label { margin-bottom:5px; }
+#function-game .rule-banner { margin:16px 0 0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; border:1px solid #d5e8ec; background:#f1faf9; border-radius:12px; padding:10px 15px; }
+#function-game .rule-banner strong { font-size:18px; color:#236c81; }
+#function-game .rule-banner span { font-size:12px; color:#64828a; }
+#function-game .stage { position:relative; height:283px; margin-top:14px; overflow:hidden; border-radius:16px; border:1px solid #e0e8f2; background-color:#f7fbfe; background-image:linear-gradient(#cfe3ee35 1px,transparent 1px),linear-gradient(90deg,#cfe3ee35 1px,transparent 1px); background-size:22px 22px; }
+#function-game .stage:before { content:""; position:absolute; top:157px; left:9%; right:9%; height:13px; background:linear-gradient(180deg,#a6c5d5,#7da6bd); border:2px solid #658da8; border-radius:12px; box-shadow:0 4px 0 #d1e5ef; }
+#function-game .stage:after { content:""; position:absolute; left:9%; right:9%; height:3px; top:198px; background:repeating-linear-gradient(90deg,#7fb1cd 0 18px,transparent 18px 30px); opacity:.45; }
+#function-game .pin { position:absolute; top:27px; font-size:11px; color:#748ba1; font-weight:800; letter-spacing:1.5px; }
+#function-game .pin.left { left:9%; }
+#function-game .pin.right { right:9%; }
+#function-game .machine { position:absolute; z-index:4; top:72px; left:50%; transform:translateX(-50%); width:245px; height:155px; border:5px solid #447895; border-radius:26px; background:linear-gradient(145deg,#65b7d8,#2c82b5); box-shadow:0 13px 0 #276482,0 17px 17px #234a6530,inset 0 4px 8px #ffffff70; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+#function-game .machine:before,#function-game .machine:after { content:""; position:absolute; top:52px; width:22px; height:42px; border:4px solid #447895; background:#92cce1; }
+#function-game .machine:before { left:-24px; border-radius:9px 0 0 9px; border-right:0; }
+#function-game .machine:after { right:-24px; border-radius:0 9px 9px 0; border-left:0; }
+#function-game .nameplate { position:absolute; top:12px; border-radius:6px; background:#ecfaff; border:1px solid #9bd9f0; padding:4px 11px; font-size:10px; letter-spacing:1.5px; font-weight:900; color:#236a8d; }
+#function-game .gearbox { display:flex; align-items:center; justify-content:center; gap:2px; height:67px; padding-top:15px; }
+#function-game .gear { font-size:44px; line-height:1; color:#e7f6fc; display:inline-block; text-shadow:0 2px 0 #31769c; }
+#function-game .gear.small { font-size:28px; margin-top:16px; color:#c6f5f0; }
+#function-game .working .gear { animation:fm-spin 1.25s linear infinite; }
+#function-game .working .gear.small { animation:fm-spin-reverse 1.25s linear infinite; }
+#function-game .working.machine { box-shadow:0 13px 0 #276482,0 0 35px #28b4d585,inset 0 4px 8px #ffffff70; }
+#function-game .screen { margin-top:4px; width:max-content; max-width:91%; min-width:135px; min-height:30px; padding:5px 9px; text-align:center; border-radius:8px; background:#1e587a; color:#eeffff; font-size:13px; font-weight:900; letter-spacing:.1px; line-height:1.4; white-space:pre-line; overflow-wrap:anywhere; border:2px solid #85dcef; box-shadow:inset 0 2px 4px #173e5c; transition:background-color .25s; }
+#function-game .screen.substituting {background:#225e81;}
+#function-game .screen.result-ready {background:#176f68; border-color:#b3f6ce;}
+#function-game .bolts { position:absolute; width:100%; top:73px; display:flex; padding:0 15px; justify-content:space-between; font-size:21px; color:#24618d; pointer-events:none; }
+#function-game .token { position:absolute; z-index:3; top:163px; left:13%; transform:translate(-50%,-50%); width:76px; height:76px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#ffe9b5,#f8ad51 70%); border:4px solid #e28c3b; box-shadow:0 7px 0 #d28a3e,0 12px 15px #795b383b; display:flex; align-items:center; justify-content:center; color:#764015; font-size:19px; font-weight:900; transition: none; white-space:nowrap; }
+#function-game .token.out { background:radial-gradient(circle at 30% 25%,#c6ffe8,#55d4a0 70%); border-color:#249a71; color:#115d42; box-shadow:0 7px 0 #258461,0 12px 15px #34785b3b; }
+#function-game .stage-hint { position:absolute; left:0; right:0; bottom:12px; text-align:center; color:#6a8294; font-size:12px; font-weight:600; padding:0 12px; }
+#function-game .result-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+#function-game .panel { border-radius:14px; padding:14px 17px; min-height:94px; border:1px solid #dce8f1; background:#fafcfe; }
+#function-game .panel .kicker { font-size:11px; font-weight:900; color:#768da0; letter-spacing:1.1px; text-transform:uppercase; }
+#function-game .panel .big { margin-top:4px; font-size:29px; font-weight:900; color:#2874a3; font-variant-numeric:tabular-nums; }
+#function-game .panel .sub { margin-top:5px; font-size:13px; color:#66869a; min-height:18px; line-height:1.5; }
+#function-game .result-panel { background:#f0fbf6; border-color:#c6ecda; }
+#function-game .result-panel .big { color:#19815b; }
+#function-game .buttons { display:flex; align-items:center; gap:11px; margin-top:14px; flex-wrap:wrap; }
+#function-game button { border:0; font:inherit; cursor:pointer; font-weight:900; border-radius:12px; padding:12px 20px; min-height:45px; transition:filter .15s, transform .15s; }
+#function-game button:hover:not(:disabled) { filter:brightness(1.06); transform:translateY(-1px); }
+#function-game button:disabled { cursor:wait; opacity:.67; }
+#function-game .go { color:white; background:#257fb7; box-shadow:0 4px 0 #175c88; font-size:15px; }
+#function-game .rand { color:#2c6787; background:#e8f4fb; border:1px solid #c7e3f3; }
+#function-game .score { margin-left:auto; color:#627c90; font-size:13px; font-weight:700; }
+#function-game .score b { color:#24759f; }
+
+#function-game .recent-inline { margin:10px 2px 0; color:#537a8d; font-size:12px; line-height:1.5; min-height:0; }
+#function-game .recent-inline:empty {display:none;}
+#function-game .hidden { display:none; }
+#function-game .error { color:#be3b48; font-size:12px; font-weight:750; margin-top:7px; min-height:16px; }
+@keyframes fm-spin { to {transform:rotate(360deg)} }
+@keyframes fm-spin-reverse { to {transform:rotate(-360deg)} }
+@media (max-width:640px) {
+ body { padding:0; }
+ #function-game { border-radius:0; }
+ #function-game .head { padding:19px 18px 17px; }
+ #function-game h1 { font-size:23px; }
+ #function-game h1 span {display:block; font-size:12px; margin-left:0; margin-top:3px;}
+ #function-game .chapter {display:none;}
+ #function-game .content { padding:15px; }
+ #function-game .controls { grid-template-columns:1fr 1fr; }
+ #function-game .controls .field:first-child { grid-column:1 / -1; }
+ #function-game .stage { height:253px; }
+ #function-game .stage:before { top:148px; }
+ #function-game .stage:after { top:185px; }
+ #function-game .machine { width:162px; height:138px; top:76px; border-width:4px; border-radius:20px; }
+ #function-game .machine:before,#function-game .machine:after { top:48px; width:16px; height:33px; }
+ #function-game .machine:before { left:-18px; }
+ #function-game .machine:after { right:-18px; }
+ #function-game .gear {font-size:34px;}
+ #function-game .gear.small {font-size:23px;}
+ #function-game .nameplate {font-size:7px; padding:3px 6px;}
+ #function-game .screen {min-width:111px; max-width:94%; font-size:11px; padding:4px 5px;}
+ #function-game .bolts {padding:0 8px;}
+ #function-game .token {top:155px; width:53px; height:53px; font-size:14px; border-width:3px; }
+ #function-game .result-row { grid-template-columns:1fr; }
+ #function-game .panel { min-height:75px; padding:10px 14px; }
+ #function-game .panel .big {font-size:25px;}
+ #function-game .stage-hint {font-size:10px; bottom:9px;}
+ #function-game .pin {font-size:9px;}
+ #function-game .buttons button {flex:1;}
+ #function-game .score {width:100%; text-align:center; margin:4px 0 0;}
+ #function-game .foot {padding:12px 15px 15px;}
+}
+@media (prefers-reduced-motion:reduce) { #function-game .gear,#function-game .working .gear {animation:none} }
+
+/* Phone and tablet enhancements: comfortable touch targets and safe-area padding. */
+html { -webkit-text-size-adjust: 100%; }
+#function-game button, #function-game select { touch-action: manipulation; }
+#function-game select,#function-game input { font-size:16px; }
+#function-game .buttons button { min-height:50px; }
+#function-game .calculation { margin-top:12px; border:1px solid #c9e5ef; border-radius:14px; background:linear-gradient(120deg,#f4fbff,#f4fffa); padding:12px 16px; text-align:center; }
+#function-game .calc-label { font-weight:800; letter-spacing:.3px; font-size:12px; color:#416c85; }
+#function-game .calc-value { font-size:clamp(20px,3.2vw,27px); color:#176a88; font-weight:900; margin-top:5px; min-height:30px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+#function-game .calc-desc {font-size:12px; color:#617e90; line-height:1.45; margin-top:5px;}
+@media (max-width:640px) {
+ body {padding:0; background:white; }
+ #function-game {min-height:100dvh;}
+ #function-game .head {padding:calc(16px + env(safe-area-inset-top)) 16px 15px;}
+ #function-game .content {padding:14px 14px 22px;}
+ #function-game .controls {gap:11px;}
+ #function-game .controls .field:first-child {grid-column:1/-1;}
+ #function-game .controls .field {min-width:0;}
+ #function-game select,#function-game input {height:52px; font-size:16px; padding:8px 10px;}
+ #function-game label {font-size:12px; margin-bottom:6px;}
+ #function-game .rule-banner {padding:10px 12px;}
+ #function-game .rule-banner strong {font-size:19px;}
+ #function-game .rule-banner span {font-size:11px;}
+ #function-game .stage {height:268px;}
+ #function-game .stage:before {top:155px;}
+ #function-game .stage:after {top:193px;}
+ #function-game .pin {top:30px;}
+ #function-game .machine {top:76px; width:168px; height:147px;}
+ #function-game .machine:before,#function-game .machine:after {top:53px;}
+ #function-game .token {top:161px; width:56px; height:56px;}
+ #function-game .screen {font-size:12px; padding:5px 4px; min-width:119px;}
+ #function-game .calc-value {font-size:23px;}
+ #function-game .buttons {display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+ #function-game .buttons button {min-width:0; padding:11px 9px; font-size:14px;}
+ #function-game .score {grid-column:1/-1; margin:0; text-align:center;}
+ #function-game .foot {padding-bottom:calc(15px + env(safe-area-inset-bottom));}
+}
+@media (max-width:355px) {
+ #function-game h1 {font-size:22px;}
+ #function-game .stage {height:250px;}
+ #function-game .machine {width:146px;height:139px;}
+ #function-game .machine:before,#function-game .machine:after {top:46px;}
+ #function-game .nameplate {letter-spacing:.4px;}
+ #function-game .screen {font-size:10.5px; min-width:106px;}
+ #function-game .token {width:49px;height:49px;font-size:12px;}
+ #function-game .calc-value {font-size:20px;}
+}
+
+
+/* Excel-inspired worksheets: selectable rule rows and editable input cells. */
+#function-game .sheet-block { border:1px solid #bfcec9; border-radius:13px; margin:0 0 15px; overflow:hidden; background:#fff; box-shadow:0 2px 8px #184f3520; }
+#function-game .sheet-topbar { display:flex; gap:10px; align-items:center; padding:10px 12px; background:#edf6f1; border-bottom:1px solid #c8dbd0; color:#17623e; }
+#function-game .xls-icon { width:27px; height:27px; border-radius:5px; display:grid; place-items:center; background:#167e4d; color:#fff; font:bold 18px Georgia,serif; flex:none; box-shadow:3px 3px 0 #bad7c8; }
+#function-game .sheet-topbar strong {display:block; font-size:14px; line-height:1.2;}
+#function-game .sheet-topbar small {display:block; font-size:11px; color:#547c66; margin-top:2px; line-height:1.45;}
+#function-game .sheet-chip {margin-left:auto; color:#247c56; font-size:11px; background:#fff; border:1px solid #bcd9c7; border-radius:99px; padding:5px 10px; white-space:nowrap;}
+#function-game .sheet-scroller {width:100%; overflow-x:auto;}
+#function-game .excel-grid {table-layout:fixed; width:100%; border-collapse:collapse; font-size:13px; color:#233a35;}
+#function-game .excel-grid th, #function-game .excel-grid td {border:1px solid #dbe5df; padding:6px 9px; text-align:left; height:35px; overflow-wrap:anywhere; vertical-align:middle;}
+#function-game .excel-grid th:first-child {width:38px; background:#f1f4f2; text-align:center; color:#628071; font-weight:600;}
+#function-game .excel-letters th {height:24px; padding:3px; text-align:center!important; background:#f0f4f2; color:#5b7669; font-weight:600; font-size:11px;}
+#function-game .excel-labels th {background:#f4faf6; color:#347353; font-weight:800; font-size:12px;}
+#function-game .rules-grid th:nth-child(2), #function-game .rules-grid td:nth-child(2) {width:34%;}
+#function-game .rules-grid th:nth-child(3), #function-game .rules-grid td:nth-child(3) {width:32%;}
+#function-game .rules-grid .context-col {width:calc(34% - 38px); color:#74847a; font-size:12px;}
+#function-game .rule-row {cursor:pointer;}
+#function-game .rule-row:hover td {background:#f3fbf6;}
+#function-game .rule-row.selected td {background:#e8f7ed;}
+#function-game .rule-row.selected th:first-child {background:#daf0e3; color:#196944;}
+#function-game .rule-row.selected td:nth-child(2) {box-shadow:inset 3px 0 0 #1b995f;}
+#function-game button.rule-pick {display:block; width:100%; border-radius:4px; background:none; border:0; box-shadow:none; color:#254c3b; padding:3px 1px; font-size:13px; font-weight:750; min-height:27px; text-align:left; line-height:1.3;}
+#function-game .rule-row.selected button.rule-pick {color:#08693e;}
+#function-game .rule-pick:focus-visible {outline:2px solid #16915b;outline-offset:0;}
+#function-game .formula-cell {font-size:12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:#2d6552;}
+#function-game .custom-sheet {grid-column:auto; border-radius:0; border:0; border-top:1px dashed #b1d4c0; background:#f4fbf6; padding:10px 12px; margin:0;}
+#function-game .custom-sheet .field label {font-size:11px;}
+#function-game .custom-sheet input {height:40px; border-color:#a6d8b9;}
+#function-game .io-grid th:not(:first-child) {width:calc((100% - 38px) / 3);}
+#function-game .io-grid .excel-labels th {font-size:12px;}
+#function-game .editable-cell {padding:0!important; background:#fff;}
+#function-game input.cell-input {height:51px; width:100%; border:2px solid transparent; box-shadow:none; border-radius:0; background:#fbfffd; padding:6px 12px; font-size:19px; font-weight:800; text-align:center; color:#175a37; font-variant-numeric:tabular-nums;}
+#function-game input.cell-input:focus {border-color:#139a5a; box-shadow:inset 0 0 0 1px #139a5a; background:#eefcf4;}
+#function-game .output-cell {font-weight:900; font-size:22px; text-align:center!important; background:#edf8f0; color:#32845b; font-variant-numeric:tabular-nums;}
+#function-game .output-cell.done {background:#d8f5e2; color:#0e7542; box-shadow:inset 0 0 0 2px #2ca96a;}
+#function-game .output-cell.processing {color:#477b63; background:#f2faf5;}
+#function-game .excel-formula-bar {display:flex; align-items:stretch; gap:0; border-top:1px solid #dae5dc; background:#f9fcfa; min-height:35px;}
+#function-game .name-box {display:grid;place-items:center; flex:0 0 56px; border-right:1px solid #dae5dc; font-weight:850; font-size:12px; color:#24533a;}
+#function-game .fx {display:grid;place-items:center; width:40px; font:italic bold 17px Georgia,serif; color:#258859;}
+#function-game #fm-excel-formula {flex:1; padding:8px 10px; border-left:1px solid #e3ede6; color:#24704c; font-size:13px; overflow-wrap:anywhere; background:transparent; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+#function-game .sheet-caption {font-size:11px; padding:8px 12px; color:#577967; line-height:1.5; background:#fbfdfb; border-top:1px solid #e3eee7;}
+#function-game .sheet-caption strong {color:#156744;}
+#function-game .sr-only {position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+@media (max-width:640px) {
+ #function-game .sheet-block {border-radius:11px;margin-bottom:12px;}
+ #function-game .sheet-topbar {padding:9px 10px;}
+ #function-game .sheet-chip {display:none;}
+ #function-game .excel-grid {font-size:12px;}
+ #function-game .excel-grid th,#function-game .excel-grid td {padding:5px 6px;}
+ #function-game .excel-grid th:first-child {width:28px;}
+ #function-game .rules-grid .context-col {display:none;}
+ #function-game .rules-grid th:nth-child(2),#function-game .rules-grid td:nth-child(2) {width:52%;}
+ #function-game .rules-grid th:nth-child(3),#function-game .rules-grid td:nth-child(3) {width:calc(48% - 28px);}
+ #function-game .rule-pick {font-size:12px!important;}
+ #function-game .io-grid th:not(:first-child) {width:calc((100% - 28px) / 3);}
+ #function-game .io-grid .excel-labels th {font-size:11px;}
+ #function-game input.cell-input {font-size:19px; padding:6px 2px;}
+ #function-game .output-cell {font-size:19px;}
+ #function-game .sheet-caption {font-size:10.5px;}
+}
+@media (max-width:355px) {
+ #function-game .excel-grid th,#function-game .excel-grid td {padding:5px 4px;}
+ #function-game .rules-grid .formula-cell {font-size:11px;}
+ #function-game .rule-pick {font-size:11px!important;}
+ #function-game .io-grid .excel-labels th {font-size:10px;}
+}
+
+/* Single-cell Excel-style rule selector. Only the chosen formula is visible. */
+#function-game .rules-grid .rule-select-cell { padding:0; background:#eaf9f0; box-shadow:inset 0 0 0 2px #168851; }
+#function-game select.rule-dropdown {
+ display:block; width:100%; height:52px; min-width:0;
+ color:#125a3c; background-color:#effcf4;
+ border:0; border-radius:0; box-shadow:none;
+ font-size:16px; font-weight:850; line-height:1.3;
+ padding:8px 31px 8px 12px; cursor:pointer;
+ appearance:none; -webkit-appearance:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='9' viewBox='0 0 13 9'%3E%3Cpath d='M1 1l5.5 6L12 1' fill='none' stroke='%23147d51' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ background-repeat:no-repeat; background-position:right 12px center; background-size:13px 9px;
+}
+#function-game select.rule-dropdown:focus {outline:3px solid #2d9b68;outline-offset:-3px;box-shadow:none;}
+#function-game select.rule-dropdown:disabled {opacity:.65; cursor:wait;}
+#function-game .rule-current .formula-cell {font-weight:800; font-size:13px; background:#fbfefc;}
+#function-game .rule-current .context-col {background:#fbfefc;}
+@media (max-width:640px) {
+ #function-game select.rule-dropdown {font-size:14px; padding:8px 24px 8px 7px; background-position:right 7px center;}
+ #function-game .rule-current .formula-cell {font-size:11.5px;}
+}
+@media (max-width:355px) {
+ #function-game select.rule-dropdown {font-size:12px; padding:7px 20px 7px 5px; background-size:10px 7px; background-position:right 5px center;}
+ #function-game .rule-current .formula-cell {font-size:10.5px;}
+}
+</style>
+</head>
+<body>
+<div id="function-game">
+ <header class="head">
+  <div>
+   <div class="eyebrow">Interactive Math Lab · 11.2</div>
+   <h1>⚙️ 函數機器 <span>Function Machine</span></h1>
+   <p>像操作 Excel 一樣，選公式、填儲存格，看看 x 怎麼變成 y！</p>
+  </div>
+  <span class="chapter">CONCEPT OF A FUNCTION</span>
+ </header>
+ <main class="content">
+  <form id="fm-form" novalidate>
+   <section class="sheet-block" aria-label="函數規則工作表">
+    <div class="sheet-topbar"><span class="xls-icon">X</span><div><strong>Function Rules</strong><small>工作表 ① · 點選 A2 的下拉選單，選擇函數規則</small></div><span class="sheet-chip">Excel 風格</span></div>
+    <div class="sheet-scroller">
+     <table class="excel-grid rules-grid" aria-label="以 Excel 儲存格下拉選單選擇函數規則">
+      <thead><tr class="excel-letters"><th class="corner"></th><th scope="col">A</th><th scope="col">B</th><th scope="col" class="context-col">C</th></tr>
+       <tr class="excel-labels"><th scope="row">1</th><th scope="col">函數規則</th><th scope="col">Excel 公式</th><th scope="col" class="context-col">用途</th></tr></thead>
+      <tbody>
+       <tr class="rule-current"><th scope="row">2</th><td class="rule-select-cell">
+        <label class="sr-only" for="fm-rule">選擇函數規則</label>
+        <select id="fm-rule" class="rule-dropdown" aria-label="函數規則下拉選單">
+         <option value="two1" selected>y = 2x + 1</option>
+         <option value="taxi">y = 20x + 60</option>
+         <option value="plus3">y = x + 3</option>
+         <option value="three2">y = 3x − 2</option>
+         <option value="restaurant">y = 0.8(1.1x)</option>
+         <option value="advancedA">y = x + 1</option>
+         <option value="advancedB">y = x + 2</option>
+         <option value="custom">自訂：y = ax + b</option>
+        </select>
+       </td><td id="fm-rule-cell-formula" class="formula-cell">=2*D2+1</td><td id="fm-rule-context" class="context-col">01–03 核心範例</td></tr>
+      </tbody>
+     </table>
+    </div>
+    <div id="fm-custom" class="custom custom-sheet" aria-label="自訂函數的係數"><div class="field"><label for="fm-a">係數 a</label><input id="fm-a" type="number" step="any" value="2" /></div><div class="field"><label for="fm-b">常數 b</label><input id="fm-b" type="number" step="any" value="1" /></div></div>
+    <div class="sheet-caption">點一下 <strong>A2 ▼</strong> 選擇規則；<strong>B2</strong> 顯示使用 <strong>D2</strong> 輸入值的公式。</div>
+   </section>
+   <section class="sheet-block input-sheet" aria-label="輸入輸出工作表">
+    <div class="sheet-topbar"><span class="xls-icon">X</span><div><strong>Input → Output</strong><small>工作表 ② · 在 D2 輸入 x，啟動機器後 F2 顯示 y</small></div></div>
+    <div class="sheet-scroller">
+     <table class="excel-grid io-grid" aria-label="在 Excel 風格的儲存格輸入 x 和猜測值"><thead>
+      <tr class="excel-letters"><th class="corner"></th><th scope="col">D</th><th scope="col">E</th><th scope="col">F</th></tr>
+      <tr class="excel-labels"><th scope="row">1</th><th scope="col">Input x</th><th scope="col">Guess y（選填）</th><th scope="col">Output y</th></tr>
+     </thead><tbody><tr><th scope="row">2</th><td class="editable-cell"><label class="sr-only" for="fm-x">D2：輸入 x</label><input id="fm-x" class="cell-input" type="number" inputmode="decimal" step="any" value="5" required aria-label="D2 輸入 x" /></td><td class="editable-cell"><label class="sr-only" for="fm-guess">E2：猜猜 y</label><input id="fm-guess" class="cell-input" type="number" inputmode="decimal" step="any" placeholder="?" aria-label="E2 猜測 y（選填）" /></td><td id="fm-cell-output" class="output-cell" aria-live="polite">?</td></tr></tbody>
+     </table>
+    </div>
+    <div class="excel-formula-bar"><span class="name-box" title="輸出儲存格">F2</span><span class="fx">f(x)</span><code id="fm-excel-formula">=D2+3</code></div>
+    <div class="sheet-caption">試著想想：<strong>D2</strong> 是輸入值，<strong>F2</strong> 依照公式計算出輸出值。這就是 Excel 中函數與公式的概念！</div>
+   </section>
+   <div id="fm-error" class="error" role="alert" aria-live="polite"></div>
+   <div class="rule-banner"><strong id="fm-formula">y = 2x + 1</strong><span>選好規則 → 在 D2 輸入 x → 啟動機器 → F2 出現 y</span></div>
+   <div class="stage" role="img" aria-label="一顆寫著 x 的球進入函數機器，再變成寫著 y 的球出來">
+    <span class="pin left">INPUT x</span><span class="pin right">OUTPUT y</span>
+    <div id="fm-token" class="token">x = 5</div>
+    <div id="fm-machine" class="machine"><span class="nameplate">FUNCTION MACHINE</span><div class="gearbox"><span class="gear">⚙</span><span class="gear small">⚙</span></div><div id="fm-screen" class="screen">2x + 1</div><span class="bolts"><span>•</span><span>•</span></span></div>
+    <div class="stage-hint" id="fm-status" aria-live="polite">準備好了嗎？按下「開始運算」，把 x 送進機器！</div>
+   </div>
+   <div class="calculation" aria-live="polite" aria-atomic="true">
+    <div class="calc-label">運算過程 · Calculation Steps</div>
+    <div class="calc-value" id="fm-calc">輸入 x，看看公式怎麼計算</div>
+    <div class="calc-desc" id="fm-calc-desc">輸入 → 代入公式 → 計算 → 輸出</div>
+   </div>
+   <div class="result-row">
+    <div class="panel"><div class="kicker">INPUT · 輸入值</div><div class="big" id="fm-input-text">x = 5</div><div class="sub">數字還沒進入機器</div></div>
+    <div class="panel result-panel"><div class="kicker">OUTPUT · 輸出值</div><div class="big" id="fm-output-text">y = ?</div><div class="sub" id="fm-work">等待運算結果…</div></div>
+   </div>
+   <div class="buttons"><button class="go" id="fm-go" type="submit">▶ 開始運算</button><button class="rand" type="button" id="fm-random">🎲 換一個 x</button><span class="score">運算 <b id="fm-runs">0</b> 次 · 猜對 <b id="fm-correct">0</b> 次</span></div>
+   <div class="recent-inline" id="fm-recent" aria-live="polite"></div>
+  </form>
+ </main>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const rule=$('fm-rule'), xInput=$('fm-x'), guess=$('fm-guess'), aInput=$('fm-a'), bInput=$('fm-b'), box=$('fm-custom'), token=$('fm-token'), machine=$('fm-machine'), screen=$('fm-screen'), status=$('fm-status'), output=$('fm-output-text'), work=$('fm-work'), go=$('fm-go');
+let busy=false, runs=0, correct=0, recent=[];
+const calc=$('fm-calc'), calcDesc=$('fm-calc-desc');
+const cellOutput=$('fm-cell-output');
+const excelFormula=$('fm-excel-formula');
+function excelRule(r){
+ if(rule.value==='two1')return '=2*D2+1';
+ if(rule.value==='taxi')return '=20*D2+60';
+ if(rule.value==='plus3')return '=D2+3';
+ if(rule.value==='three2')return '=3*D2-2';
+ if(rule.value==='restaurant')return '=D2*1.1*0.8';
+ if(rule.value==='advancedA')return '=D2+1';
+ if(rule.value==='advancedB')return '=D2+2';
+ return '='+fmt(r.a)+'*D2'+(r.b===0?'':(r.b<0?'-':'+')+fmt(Math.abs(r.b)));
+}
+const ruleContext={two1:'01–03 主教材',taxi:'04 計程車',plus3:'Basic 1',three2:'Basic 2',restaurant:'Basic 3 餐廳',advancedA:'Advanced A',advancedB:'Advanced B',custom:'自由探索'};
+function syncRuleCell(r){
+ $('fm-rule-cell-formula').textContent=excelRule(r);
+ $('fm-rule-context').textContent=ruleContext[rule.value]||'';
+}
+
+const rules={
+ two1:{a:2,b:1,view:'y = 2x + 1',screen:'2x + 1'},
+ taxi:{a:20,b:60,view:'y = 20x + 60',screen:'20x + 60'},
+ plus3:{a:1,b:3,view:'y = x + 3',screen:'x + 3'},
+ three2:{a:3,b:-2,view:'y = 3x − 2',screen:'3x − 2'},
+ restaurant:{a:0.88,b:0,view:'y = 0.8(1.1x)',screen:'1.1x × 0.8'},
+ advancedA:{a:1,b:1,view:'y = x + 1',screen:'x + 1'},
+ advancedB:{a:1,b:2,view:'y = x + 2',screen:'x + 2'}
+};
+function fmt(n){if(!Number.isFinite(n))return '?'; const v=Number(n.toPrecision(10));return Object.is(v,-0)?'0':String(v);}
+function getRule(){if(rule.value==='custom'){
+ const a=Number(aInput.value), b=Number(bInput.value);
+ const op=b<0?' − ':' + ';
+ return {a,b,view:'y = '+fmt(a)+'x'+(b===0?'':op+fmt(Math.abs(b))),screen:'ax + b'};
+ }return rules[rule.value];}
+function updateRule(){box.classList.toggle('show',rule.value==='custom');const r=getRule();$('fm-formula').textContent=r.view;screen.classList.remove('substituting','result-ready');screen.textContent=r.screen;excelFormula.textContent=excelRule(r);syncRuleCell(r);}
+function resetPreview(){if(busy)return;screen.classList.remove('substituting','result-ready');screen.textContent=getRule().screen; const x=Number(xInput.value);$('fm-input-text').textContent=xInput.value!==''&&Number.isFinite(x)?'x = '+fmt(x):'x = ?'; output.textContent='y = ?';cellOutput.textContent='?';cellOutput.classList.remove('done','processing');work.textContent='等待運算結果…';calc.textContent='x = '+(xInput.value!==''?fmt(x):'?');calcDesc.textContent='第一步：選擇輸入值 x';status.textContent='準備好了嗎？按下「開始運算」，把 x 送進機器！';token.classList.remove('out');token.style.transition='none';token.style.left='13%';token.style.opacity='1';token.textContent=xInput.value!==''&&Number.isFinite(x)?'x='+fmt(x):'x=?';}
+// Replace x with the actual input before showing the answer.
+// Brackets make negative inputs easy for students to read.
+function term(n){return n<0?'('+fmt(n)+')':fmt(n);}
+function substitutedRule(r,x){
+ const v=term(x);
+ if(rule.value==='two1')return '2 × '+v+' + 1';
+ if(rule.value==='taxi')return '20 × '+v+' + 60';
+ if(rule.value==='plus3')return v+' + 3';
+ if(rule.value==='three2')return '3 × '+v+' − 2';
+ if(rule.value==='restaurant')return '1.1 × '+v+' × 0.8';
+ if(rule.value==='advancedA')return v+' + 1';
+ if(rule.value==='advancedB')return v+' + 2';
+ const product=r.a===0?'0':fmt(r.a)+' × '+v;
+ return product+(r.b===0?'':r.b<0?' − '+fmt(-r.b):' + '+fmt(r.b));
+}
+function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function run(e){if(e)e.preventDefault();if(busy)return;
+ $('fm-error').textContent='';
+ if(xInput.value.trim()===''){$('fm-error').textContent='請輸入 x 的值。';xInput.focus();return;}
+ const x=Number(xInput.value),r=getRule(),y=r.a*x+r.b;
+ if(!Number.isFinite(x)||!Number.isFinite(r.a)||!Number.isFinite(r.b)||!Number.isFinite(y)||Math.abs(y)>1e12){$('fm-error').textContent='請輸入較小的有效數字，讓機器可以正常計算。';return;}
+ if(guess.value!==''&&!Number.isFinite(Number(guess.value))){$('fm-error').textContent='請檢查你猜的 y 值。';return;}
+ busy=true;go.disabled=true;rule.disabled=true; xInput.disabled=true;guess.disabled=true;aInput.disabled=true;bInput.disabled=true;$('fm-random').disabled=true;cellOutput.textContent='…';cellOutput.classList.remove('done');cellOutput.classList.add('processing');
+ $('fm-input-text').textContent='x = '+fmt(x);output.textContent='y = ?';work.textContent='正在等待…';calc.textContent='x = '+fmt(x);calcDesc.textContent='第一步：將輸入值放進函數機器';status.textContent='第一步：x = '+fmt(x)+' 正在進入函數機器！';
+ token.classList.remove('out');token.textContent=fmt(x);token.style.transition='none';token.style.left='13%';token.style.opacity='1';
+ await sleep(70);
+ token.style.transition='left 950ms cubic-bezier(.25,.68,.3,1),opacity 300ms ease 700ms';token.style.left='44%';token.style.opacity='0';
+ await sleep(1040);
+ // Show the real substitution inside the machine instead of '計算中'.
+ const expression=substitutedRule(r,x);
+ machine.classList.add('working');screen.classList.remove('result-ready');screen.classList.add('substituting');
+ screen.textContent=expression;calc.textContent='y = '+expression;calcDesc.textContent='第二步：把 x 換成 '+fmt(x);
+ status.textContent='第二步：把 x 換成 '+fmt(x)+'，得到 '+expression;
+ work.textContent='代入 x = '+fmt(x)+'：'+expression;
+ await sleep(1050);
+ // Show the result of the arithmetic before the output ball leaves the machine.
+ screen.classList.remove('substituting');screen.classList.add('result-ready');
+ screen.textContent=expression+'\n= '+fmt(y);calc.textContent='y = '+expression+' = '+fmt(y);calcDesc.textContent='第三步：計算得到 y 的值';
+ status.textContent='第三步：算出 '+expression+' = '+fmt(y)+'！';
+ work.textContent=expression+' = '+fmt(y);
+ await sleep(950);
+ machine.classList.remove('working');
+ token.classList.add('out');token.textContent=fmt(y);token.style.transition='none';token.style.left='56%';token.style.opacity='0';
+ await sleep(75);
+ status.textContent='第四步：計算完成！把 y = '+fmt(y)+' 送出機器。';token.style.transition='left 950ms cubic-bezier(.18,.72,.28,1),opacity 280ms ease';token.style.left='87%';token.style.opacity='1';
+ await sleep(1020);
+ output.textContent='y = '+fmt(y);cellOutput.textContent=fmt(y);cellOutput.classList.remove('processing');cellOutput.classList.add('done');work.textContent=expression+' = '+fmt(y);calc.textContent='y = '+expression+' = '+fmt(y);calcDesc.textContent='第四步：輸出結果 y = '+fmt(y)+'，填入 F2 儲存格';
+ runs++;$('fm-runs').textContent=String(runs);
+ let guessNote='';
+ if(guess.value!==''){
+ const g=Number(guess.value); if(Math.abs(g-y)<1e-8*Math.max(1,Math.abs(y))){correct++;$('fm-correct').textContent=String(correct);guessNote=' 🌟 猜對了！';}
+ else{guessNote=' 你猜的是 '+fmt(g)+'，再試一次！';}
+ }
+ status.textContent='完成！ x = '+fmt(x)+' → y = '+fmt(y)+'。'+guessNote;
+ recent.unshift('('+fmt(x)+', '+fmt(y)+')');recent=recent.slice(0,4);$('fm-recent').textContent=' 最近的有序數對：'+recent.join('、');
+ busy=false;go.disabled=false;rule.disabled=false;xInput.disabled=false;guess.disabled=false;aInput.disabled=false;bInput.disabled=false;$('fm-random').disabled=false;
+}
+rule.addEventListener('change',()=>{updateRule();resetPreview();});xInput.addEventListener('input',resetPreview);aInput.addEventListener('input',()=>{updateRule();resetPreview();});bInput.addEventListener('input',()=>{updateRule();resetPreview();});$('fm-form').addEventListener('submit',run);
+$('fm-random').addEventListener('click',()=>{if(busy)return;xInput.value=String(Math.floor(Math.random()*21)-5);guess.value='';resetPreview();});
+updateRule();resetPreview();
+})();
+</script>
+</body>
+</html>
